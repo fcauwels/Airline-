@@ -389,7 +389,7 @@ for b in N:
                     for r in R_index
                     if b in R[r])
                     <= LS[b],
-                    name=f"C9_Landing_Slots_{b}")
+                    name=f"8_Landing_Slots_{b}")
         
 # =============================================================================
 # SOLVE
@@ -649,7 +649,7 @@ for k in [0, 4]:
 
     print(f"Type {k+1}: flight {flight_time:.2f} h, ground {spoke_time + hub_time:.2f} h, "
           f"total {total_time:.2f} h per flight")
-    print(f"        block time {block_time} h/week, {flights:.1f} flights/week, "
+    print(f"        block time {block_time} h/week, {flights:.2f} flights/week, "
           f"{seats:.0f} seats/week")
       
         
