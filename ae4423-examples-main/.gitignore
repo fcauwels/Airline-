@@ -1,0 +1,12 @@
+# Virtual environment
+.venv
+# PyCharm IDE
+.idea
+# Gurobi license
+gurobi.lic
+# Gurobi output files
+*.lp
+*.sol
+*.log
+# Compiled Python binaries
+*.pyc
