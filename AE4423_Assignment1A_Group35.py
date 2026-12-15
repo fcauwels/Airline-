@@ -3,6 +3,7 @@
 # Assignment 1A - Network & Fleet Development with Electric Aircraft
 # Pip Busser 5253993, Fleur Cauwels 5316154, Maartje Vennegoor 5375894
 # Group 35
+"'Numbers between () refer to the formula numbers in the report'"
 # =============================================================================
 
 from gurobipy import *
@@ -50,7 +51,7 @@ for col in range(3, 23):
     }
     
 
-# Make number of slots inf for Hub 
+#Make number of slots inf for Hub 
 for airport in Airports:
     for key, value in airport_data[airport].items():
 
@@ -117,30 +118,30 @@ model = Model('Network & Fleet')
 # =============================================================================
 # PARAMETERS
 # =============================================================================
-s       = [45, 70, 150, 20, 48]         #seats
-LF      = 0.8                           #loadfactor
-v       = [550, 820, 850, 350, 480]     #speed [km/h]
+s       = [45, 70, 150, 20, 48]         #Seats
+LF      = 0.8                           #Loadfactor
+v       = [550, 820, 850, 350, 480]     #Speed [km/h]
 BT      = [12, 12, 10, 9, 9]            #Blocktime [h]
-TAT     = [25, 35, 45, 20, 25]          #turnaround time [min]
-TATADD  = [0, 0, 0, 20, 45]             #addition charging time [min]
+TAT     = [25, 35, 45, 20, 25]          #Turnaround time [min]
+TATADD  = [0, 0, 0, 20, 45]             #Addition charging time [min]
 H       = 'EDDF'                        #Hub is Frankfurt 
 g = {airport: 0 if airport == H else 1
-    for airport in Airports}            #binairy indicator 
+    for airport in Airports}            #Binairy indicator 
 LS      = {airport: airport_data[airport]['slots']
-    for airport in Airports}            #landing slots per airport
+    for airport in Airports}            #Landing slots per airport
 gammatransfer = 0.8                     #Yield multiplier
 Rw      = {airport: airport_data[airport]['runway']
-    for airport in Airports}            #runway lenght per airport [m]
-RwReq   = [1400, 1600, 1800, 750, 950]  #runway lenght per aircraft [m]
-Clease  = [15000, 34000, 80000, 10000, 16000] #weekly aircraft lease cost [€]
-Cop     = [300, 600, 1250, 90, 120]     #fixed operating cost [€]
-ctimeparam  = [750, 775, 1400, 750, 750] #time cost parameter [€/h]
-cfuelparam  = [1, 2, 3.75, 0, 0]        #fuel cost parameter [gallon/km]
-f       = 1.42                          #fuel cost [€/gallon]
-e       = 0.07                          #energy price [€/kWh]
+    for airport in Airports}            #Runway lenght per airport [m]
+RwReq   = [1400, 1600, 1800, 750, 950]  #Runway lenght per aircraft [m]
+Clease  = [15000, 34000, 80000, 10000, 16000] #Weekly aircraft lease cost [€]
+Cop     = [300, 600, 1250, 90, 120]     #Fixed operating cost [€]
+ctimeparam  = [750, 775, 1400, 750, 750] #Time cost parameter [€/h]
+cfuelparam  = [1, 2, 3.75, 0, 0]        #Fuel cost parameter [gallon/km]
+f       = 1.42                          #Fuel cost [€/gallon]
+e       = 0.07                          #Energy price [€/kWh]
 G       = [0, 0, 0, 2130, 8216]         #Battery capacity [kWh]
-Range   = [1500, 3300, 6300, 400, 1000] #range of aircraft [Km] 
-alpha   = 0.7                           #operating cost discount factor 
+Range   = [1500, 3300, 6300, 400, 1000] #Range of aircraft [Km] 
+alpha   = 0.7                           #Operating cost discount factor 
 
 # =============================================================================
 # FORMULAS
@@ -168,15 +169,15 @@ Cenergy = {(i, j, k): e * G[k] * d[i, j] / Range[k]
 # =============================================================================
 # SETS
 # =============================================================================
-N       = Airports                      # Set of airports 
-K       = list(range(0, 5, 1))          # Set of aircrafts
+N       = Airports                      #Set of airports 
+K       = list(range(0, 5, 1))          #Set of aircrafts
 Kkero   = [0, 1, 2]                     #Set of kerosene aircrafts
 Kelec   = [3, 4]                        #Set of electric aircrafts
 Rotation = [(H, a, H)
     for a in N if a != H]               #Hub spoke hub rotation
 Rotation += [(H, a, b, H)
     for a in N if a != H
-    for b in N if b != H and a != b]    #triangular rotation  
+    for b in N if b != H and a != b]    #Triangular rotation  
 
 R_index = range(len(Rotation))          #Numeric indices for rotations
 
@@ -195,7 +196,7 @@ def get_path(r, i, j):                  #Path definition
     start = 0 if i == H else route.index(i)
     end = len(route) - 1 if j == H else route.index(j)
 
-    # The destination must occur after the origin
+    #The destination must occur after the origin
     if start >= end:
         return []
 
@@ -204,7 +205,7 @@ def get_path(r, i, j):                  #Path definition
 # =============================================================================
 # DECISION VARIABLES
 # =============================================================================
-#direct passenger flow [pax/week]  (9)
+#Direct passenger flow [pax/week]  (9)
 x = {}
 for i in N:
     for j in N:
@@ -269,18 +270,18 @@ Costs = quicksum(
         for r in R_index)
     for k in K)
 
-# Maximize profit (1)
+# =============================================================================
+# OBJECTIVE FUNCTION (1)
+# =============================================================================
 obj = Revenue - Costs
 
 model.setObjective(obj, GRB.MAXIMIZE)
 model.update()
 
-
 # =============================================================================
 # CONSTRAINTS
 # =============================================================================
-
-# Demand constraint (2)      
+#Demand constraint (2)      
 for i in N:
     for j in N:
         model.addConstr(quicksum(x[i, j, r] for r in R_index if (i, j, r) in x) +
@@ -288,7 +289,7 @@ for i in N:
             <= q[i, j],
             name=f"2_Demand_{i}_{j}")
 
-# Transfer balance constraint (3)               
+#Transfer balance constraint (3)               
 for i in N:
     for j in N:
         if i != j and i != H and j != H:
@@ -297,7 +298,7 @@ for i in N:
                 == quicksum(wout[i, j, r] for r in R_index if (i, j, r) in wout),
                 name=f"3_TransferBalance_{i}_{j}")
 
-# Capacity constraint (4)
+#Capacity constraint (4)
 for r in R_index:
     for a, b in zip(R[r][:-1], R[r][1:]):
         direct = quicksum(
@@ -328,7 +329,7 @@ for r in R_index:
         model.addConstr(direct + transfer_first + transfer_second <= capacity,
                         name=f"4_Capacity_{r}_{a}_{b}")
         
-# Aircraft Productivity (5a)
+#Aircraft Productivity (5a)
 for k in Kkero:
     model.addConstr(quicksum( 
                     z[k, r] * (quicksum(d[a, b] / v[k]
@@ -342,7 +343,7 @@ for k in Kkero:
                     <= 7 * BT[k] * AC[k],
                     name=f"5a_Fleet_Kerosene_{k}")
 
-# Aircraft Productivity (5b)
+#Aircraft Productivity (5b)
 for k in Kelec:
     model.addConstr(quicksum(
                     z[k, r] * (quicksum(d[a, b] / v[k]
@@ -356,7 +357,7 @@ for k in Kelec:
                     <= 7 * BT[k] * AC[k],
                     name=f"5b_Fleet_Electric_{k}")    
 
-# Aircraft range constraint (6a)
+#Aircraft range constraint (6a)
 for k in Kkero:
     for r in R_index:
         for a, b in zip(R[r][:-1], R[r][1:]):
@@ -364,7 +365,7 @@ for k in Kkero:
                 d[a, b] * z[k, r] <= Range[k] * z[k, r],
                 name=f"6a_Range_Kerosene_{k}_{r}_{a}_{b}")
  
-# Aircraft range constraint (6b)            
+#Aircraft range constraint (6b)            
 for k in Kelec:
     for r in R_index:
         model.addConstr(
@@ -373,14 +374,14 @@ for k in Kelec:
                     <= Range[k] * z[k, r],
                     name=f"6b_Range_Electric_{k}_{r}")
         
-# Runway contraint (7)
+#Runway contraint (7)
 for k in K:
     for r in R_index:
         for a in set(R[r]):
             model.addConstr(RwReq[k] * z[k, r] <= Rw[a] * z[k, r],
                             name=f"7_Runway_{k}_{r}_{a}")
             
-# Airport slot constraint (8)
+#Airport slot constraint (8)
 for b in N:
     if b != H:
         model.addConstr(
@@ -492,7 +493,7 @@ if model.SolCount > 0:
     load_factor_results = []
 
     for r in R_index:
-        # Total number of available seats in this rotation
+        #Total number of available seats in this rotation
         available_seats = sum(
             s[k] * z[k, r].X
             for k in K)
@@ -505,14 +506,14 @@ if model.SolCount > 0:
                     if rr == r
                     and (a, b) in get_path(r, i, j))
 
-                # Transfer passengers using this leg in their first rotation
+                #Transfer passengers using this leg in their first rotation
                 transfer_first = sum(
                     var.X
                     for (i, j, rr), var in win.items()
                     if rr == r
                     and (a, b) in get_path(r, i, H))
 
-                # Transfer passengers using this leg in their second rotation
+                #Transfer passengers using this leg in their second rotation
                 transfer_second = sum(
                     var.X
                     for (i, j, rr), var in wout.items()
@@ -548,40 +549,37 @@ if model.SolCount > 0:
         total_flight_hours = 0
         for r in R_index:
 
-            # Actual flight time of the rotation
-            flight_hours = sum(
-                d[a, b] / v[k]
-                for a, b in zip(R[r][:-1], R[r][1:]))
+            #Actual flight time of the rotation
+            flight_hours = sum(d[a, b] / v[k]
+                               for a, b in zip(R[r][:-1], R[r][1:]))
 
             total_flight_hours += z[k, r].X * flight_hours
 
-            # Turnaround and charging time
+            #Turnaround and charging time
             if k in Kkero:
-                turnaround_hours = (
-                    sum(TAT[k] / 60
-                        for a in R[r] if a != H)
-                    + 1.5 * TAT[k] / 60)
+                turnaround_hours = (sum(TAT[k] / 60
+                                        for a in R[r] if a != H)
+                                    + 1.5 * TAT[k] / 60)
             else:
-                turnaround_hours = (
-                    sum(TAT[k] / 60
-                        for a in R[r] if a != H)
-                    + (TAT[k] + TATADD[k]) / 60)
+                turnaround_hours = (sum(TAT[k] / 60
+                                        for a in R[r] if a != H)
+                                    + (TAT[k] + TATADD[k]) / 60)
 
-            # Total time per rotation
+            #Total time per rotation
             rotation_hours = flight_hours + turnaround_hours
 
             total_used_hours += z[k, r].X * rotation_hours
 
-        # Available hours per week for the entire fleet
+        #Available hours per week for the entire fleet
         available_hours = 7 * BT[k] * AC[k].X
 
-        # Utilisation percentage
+        #Utilisation percentage
         if available_hours > 0:
             utilisation = total_used_hours / available_hours * 100
         else:
             utilisation = 0
 
-        # Average used hours per aircraft
+        #Average used hours per aircraft
         if AC[k].X > 0:
             hours_per_aircraft = total_used_hours / AC[k].X
         else:
@@ -594,8 +592,7 @@ if model.SolCount > 0:
             "Used hours/week": round(total_used_hours, 2),
             "Hours/aircraft/week": round(hours_per_aircraft, 2),
             "Available hours/week": round(available_hours, 2),
-            "Utilisation [%]": round(utilisation, 2)
-        })
+            "Utilisation [%]": round(utilisation, 2)})
 
     utilisation_df = pd.DataFrame(utilisation_results)
 
@@ -606,7 +603,6 @@ if model.SolCount > 0:
     print("=" * 65)
 
 else:
-
     print("\nNo feasible solution was found.")
 
     if model.Status == GRB.INFEASIBLE:
@@ -627,25 +623,22 @@ for a in N:
     if a != H:
         print(a, round(d[H, a]), "km", round(2 * d[H, a]), "km return")
         
-        
-        
-        
-dist = d[H, 'EDDM']                                # Frankfurt to Munich [km]
+dist = d[H, 'EDDM']                                #Frankfurt to Munich [km]
 
 for k in [0, 4]:                                   
-    flight_time = 2 * dist / v[k]                  # flying time of a return flight [h]
+    flight_time = 2 * dist / v[k]                  #Flying time of a return flight [h]
 
     if k in Kkero:
-        hub_time = 1.5 * TAT[k] / 60               # kerosene: turnaround at hub 50% longer [h]
+        hub_time = 1.5 * TAT[k] / 60               #Kerosene: turnaround at hub 50% longer [h]
     else:
-        hub_time = (TAT[k] + TATADD[k]) / 60       # electric: turnaround + charging [h]
+        hub_time = (TAT[k] + TATADD[k]) / 60       #Electric: turnaround + charging [h]
 
-    spoke_time = TAT[k] / 60                       # turnaround at Munich [h]
+    spoke_time = TAT[k] / 60                       #Turnaround at Munich [h]
     total_time = flight_time + spoke_time + hub_time
 
-    block_time = 7 * BT[k]                         # block time per week [h]
-    flights = block_time / total_time              # return flights per week
-    seats = flights * s[k]                         # seats offered per week
+    block_time = 7 * BT[k]                         #Block time per week [h]
+    flights = block_time / total_time              #Return flights per week
+    seats = flights * s[k]                         #Seats offered per week
 
     print(f"Type {k+1}: flight {flight_time:.2f} h, ground {spoke_time + hub_time:.2f} h, "
           f"total {total_time:.2f} h per flight")
